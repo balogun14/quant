@@ -9,6 +9,9 @@
 # Workflow
 - When adding new features, preserve all existing code/setup — do not delete or modify the original files. Confidence: 0.70
 
+# Git
+- Never include a `Co-authored-by: CommandCodeBot <noreply@commandcode.ai>` line in commit messages. Confidence: 0.90
+
 # Architecture
 - Use multi-horizon targets (1/3/5-day direction) jointly for richer LSTM/Transformer supervision. Confidence: 0.65
 - For daily price prediction, `vol_adj` (risk-adjusted direction) beats raw direction accuracy by ~7 percentage points. Confidence: 0.60

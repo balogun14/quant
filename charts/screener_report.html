@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screener Report — 1d</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; max-width: 1200px; margin: 0 auto; padding: 2rem; background: #f8f9fa; color: #1a1a1a; }
+  h1 { font-size: 24px; margin-bottom: 0.3rem; }
+  .subtitle { color: #666; font-size: 14px; margin-bottom: 1.5rem; }
+  .chart { background: #fff; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .chart h2 { margin-top: 0; font-size: 18px; }
+  .chart img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  th { background: #2c3e50; color: #fff; padding: 10px 8px; text-align: left; font-weight: 600; }
+  td { padding: 8px; border-bottom: 1px solid #eee; }
+  tr:hover { background: #f0f4f8; }
+  .num { font-family: 'SFMono', 'Consolas', monospace; text-align: right; }
+  .num-up { font-family: 'SFMono', 'Consolas', monospace; text-align: right; color: #27ae60; font-weight: 600; }
+  .num-down { font-family: 'SFMono', 'Consolas', monospace; text-align: right; color: #e74c3c; font-weight: 600; }
+  .summary { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-card { background: #fff; padding: 1rem 1.5rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); flex: 1; min-width: 140px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; color: #2c3e50; }
+  .stat-card .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<h1>📊 Screener Report</h1>
+<div class="subtitle">1d — 651 symbols scanned — ranked by composite activity score</div>
+
+<div class="summary">
+  <div class="stat-card"><div class="value">651</div><div class="label">Symbols Scanned</div></div>
+  <div class="stat-card"><div class="value">1.87</div><div class="label">Top Score</div></div>
+  <div class="stat-card"><div class="value">0.41</div><div class="label">Median Score</div></div>
+  <div class="stat-card"><div class="value">1.02</div><div class="label">90th Percentile</div></div>
+</div>
+
+<div class="chart"><h2>Top Scores</h2><img src="screener_top_scores.png" alt="Top Scores"></div>
+<div class="chart"><h2>Signal Heatmap</h2><img src="screener_heatmap.png" alt="Signal Heatmap"></div>
+<div class="chart"><h2>Score Distribution</h2><img src="screener_distribution.png" alt="Score Distribution"></div>
+<div class="chart"><h2>Momentum vs Volume</h2><img src="screener_mom_vs_vol.png" alt="Momentum vs Volume"></div>
+<div class="chart"><h2>RSI vs Bollinger</h2><img src="screener_rsi_bb.png" alt="RSI vs Bollinger"></div>
+
+
+<div class="chart">
+<h2>Full Results — Top 30</h2>
+<table>
+<tr><th>#</th><th>Symbol</th><th>Mom</th><th>Vol</th><th>Price</th><th>Score</th><th>RSIx</th><th>BBsq</th><th>OBVd</th><th>VolR</th><th>MACD</th></tr>
+
+        <tr>
+          <td>1</td>
+          <td><strong>ARB_USD</strong></td>
+          <td class="num-up">1.4</td>
+          <td class="num">-3.4</td>
+          <td class="num">0.10</td>
+          <td class="num">1.87</td>
+          <td class="num">0.9</td>
+          <td class="num">-0.1</td>
+          <td class="num">-5.8</td>
+          <td class="num">-3.8</td>
+          <td class="num">0.2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>AMWD</strong></td>
+          <td class="num-up">2.8</td>
+          <td class="num">2.7</td>
+          <td class="num">47.85</td>
+          <td class="num">1.86</td>
+          <td class="num">0.9</td>
+          <td class="num">-2.1</td>
+          <td class="num">-0.0</td>
+          <td class="num">2.8</td>
+          <td class="num">1.9</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>BK</strong></td>
+          <td class="num-up">0.3</td>
+          <td class="num">4.8</td>
+          <td class="num">137.16</td>
+          <td class="num">1.59</td>
+          <td class="num">0.6</td>
+          <td class="num">0.7</td>
+          <td class="num">-9.9</td>
+          <td class="num">4.1</td>
+          <td class="num">-0.4</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>ALIT</strong></td>
+          <td class="num-up">3.2</td>
+          <td class="num">-1.5</td>
+          <td class="num">19.74</td>
+          <td class="num">1.51</td>
+          <td class="num">0.8</td>
+          <td class="num">-3.9</td>
+          <td class="num">-0.9</td>
+          <td class="num">-0.6</td>
+          <td class="num">0.8</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>GBP_PLN</strong></td>
+          <td class="num-up">1.2</td>
+          <td class="num">nan</td>
+          <td class="num">5.07</td>
+          <td class="num">1.50</td>
+          <td class="num">1.8</td>
+          <td class="num">-0.1</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.9</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong>CBUS</strong></td>
+          <td class="num-up">2.2</td>
+          <td class="num">0.9</td>
+          <td class="num">1.96</td>
+          <td class="num">1.49</td>
+          <td class="num">1.4</td>
+          <td class="num">-0.4</td>
+          <td class="num">-7.8</td>
+          <td class="num">0.5</td>
+          <td class="num">0.3</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><strong>EUR_PLN</strong></td>
+          <td class="num-up">0.9</td>
+          <td class="num">nan</td>
+          <td class="num">4.32</td>
+          <td class="num">1.36</td>
+          <td class="num">1.3</td>
+          <td class="num">0.2</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.6</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><strong>BLZE</strong></td>
+          <td class="num-up">2.7</td>
+          <td class="num">1.4</td>
+          <td class="num">17.71</td>
+          <td class="num">1.36</td>
+          <td class="num">1.5</td>
+          <td class="num">-4.1</td>
+          <td class="num">-0.0</td>
+          <td class="num">-0.0</td>
+          <td class="num">2.1</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><strong>CBZ</strong></td>
+          <td class="num-up">1.9</td>
+          <td class="num">1.6</td>
+          <td class="num">37.79</td>
+          <td class="num">1.34</td>
+          <td class="num">0.8</td>
+          <td class="num">-2.7</td>
+          <td class="num">-0.0</td>
+          <td class="num">-2.3</td>
+          <td class="num">2.5</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><strong>GBP_CHF</strong></td>
+          <td class="num-up">0.8</td>
+          <td class="num">nan</td>
+          <td class="num">1.08</td>
+          <td class="num">1.32</td>
+          <td class="num">1.2</td>
+          <td class="num">0.6</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.3</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td><strong>AJG</strong></td>
+          <td class="num-up">2.2</td>
+          <td class="num">0.7</td>
+          <td class="num">253.09</td>
+          <td class="num">1.32</td>
+          <td class="num">1.2</td>
+          <td class="num">-3.6</td>
+          <td class="num">0.0</td>
+          <td class="num">-2.6</td>
+          <td class="num">4.9</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td><strong>NZD_CHF</strong></td>
+          <td class="num-up">0.8</td>
+          <td class="num">nan</td>
+          <td class="num">0.47</td>
+          <td class="num">1.29</td>
+          <td class="num">0.8</td>
+          <td class="num">0.5</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.6</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td><strong>UNI_USD</strong></td>
+          <td class="num-up">0.9</td>
+          <td class="num">-2.8</td>
+          <td class="num">3.67</td>
+          <td class="num">1.27</td>
+          <td class="num">1.3</td>
+          <td class="num">0.1</td>
+          <td class="num">-0.0</td>
+          <td class="num">-4.4</td>
+          <td class="num">0.3</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td><strong>USD_PLN</strong></td>
+          <td class="num-up">0.7</td>
+          <td class="num">nan</td>
+          <td class="num">3.79</td>
+          <td class="num">1.26</td>
+          <td class="num">1.1</td>
+          <td class="num">0.3</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">-0.0</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td><strong>AAVE_USD</strong></td>
+          <td class="num-up">0.7</td>
+          <td class="num">-3.8</td>
+          <td class="num">98.00</td>
+          <td class="num">1.25</td>
+          <td class="num">0.8</td>
+          <td class="num">0.3</td>
+          <td class="num">-0.0</td>
+          <td class="num">-5.1</td>
+          <td class="num">0.2</td>
+        </tr>
+        <tr>
+          <td>16</td>
+          <td><strong>NZD_CAD</strong></td>
+          <td class="num-up">0.6</td>
+          <td class="num">nan</td>
+          <td class="num">0.82</td>
+          <td class="num">1.23</td>
+          <td class="num">0.5</td>
+          <td class="num">0.6</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.9</td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td><strong>USD_TRY</strong></td>
+          <td class="">0.1</td>
+          <td class="num">nan</td>
+          <td class="num">46.98</td>
+          <td class="num">1.23</td>
+          <td class="num">2.4</td>
+          <td class="num">0.4</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.0</td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td><strong>CCC</strong></td>
+          <td class="num-up">1.9</td>
+          <td class="num">0.4</td>
+          <td class="num">6.12</td>
+          <td class="num">1.19</td>
+          <td class="num">1.0</td>
+          <td class="num">-1.3</td>
+          <td class="num">-2.2</td>
+          <td class="num">0.5</td>
+          <td class="num">1.5</td>
+        </tr>
+        <tr>
+          <td>19</td>
+          <td><strong>BCH_USD</strong></td>
+          <td class="num-up">0.7</td>
+          <td class="num">-4.8</td>
+          <td class="num">244.50</td>
+          <td class="num">1.18</td>
+          <td class="num">0.5</td>
+          <td class="num">-0.5</td>
+          <td class="num">-0.0</td>
+          <td class="num">-5.8</td>
+          <td class="num">0.7</td>
+        </tr>
+        <tr>
+          <td>20</td>
+          <td><strong>GBP_CAD</strong></td>
+          <td class="num-up">0.5</td>
+          <td class="num">nan</td>
+          <td class="num">1.90</td>
+          <td class="num">1.18</td>
+          <td class="num">0.8</td>
+          <td class="num">0.2</td>
+          <td class="num">0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.3</td>
+        </tr>
+        <tr>
+          <td>21</td>
+          <td><strong>BLD</strong></td>
+          <td class="num-down">-0.7</td>
+          <td class="num">2.6</td>
+          <td class="num">354.99</td>
+          <td class="num">1.15</td>
+          <td class="num">0.9</td>
+          <td class="num">0.1</td>
+          <td class="num">-7.4</td>
+          <td class="num">1.4</td>
+          <td class="num">-2.7</td>
+        </tr>
+        <tr>
+          <td>22</td>
+          <td><strong>ZEC_USD</strong></td>
+          <td class="num-up">0.4</td>
+          <td class="num">-2.6</td>
+          <td class="num">506.70</td>
+          <td class="num">1.15</td>
+          <td class="num">0.5</td>
+          <td class="num">0.1</td>
+          <td class="num">-0.0</td>
+          <td class="num">-5.4</td>
+          <td class="num">2.5</td>
+        </tr>
+        <tr>
+          <td>23</td>
+          <td><strong>ACLX</strong></td>
+          <td class="">-0.2</td>
+          <td class="num">-3.2</td>
+          <td class="num">115.12</td>
+          <td class="num">1.15</td>
+          <td class="num">1.3</td>
+          <td class="num">1.2</td>
+          <td class="num">0.0</td>
+          <td class="num">-3.6</td>
+          <td class="num">-0.8</td>
+        </tr>
+        <tr>
+          <td>24</td>
+          <td><strong>GBP_AUD</strong></td>
+          <td class="num-up">0.4</td>
+          <td class="num">nan</td>
+          <td class="num">1.93</td>
+          <td class="num">1.14</td>
+          <td class="num">0.6</td>
+          <td class="num">0.7</td>
+          <td class="num">0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.0</td>
+        </tr>
+        <tr>
+          <td>25</td>
+          <td><strong>NZD_JPY</strong></td>
+          <td class="num-up">0.3</td>
+          <td class="num">nan</td>
+          <td class="num">93.16</td>
+          <td class="num">1.14</td>
+          <td class="num">0.3</td>
+          <td class="num">0.6</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">1.2</td>
+        </tr>
+        <tr>
+          <td>26</td>
+          <td><strong>GBP_SGD</strong></td>
+          <td class="num-up">0.4</td>
+          <td class="num">nan</td>
+          <td class="num">1.73</td>
+          <td class="num">1.14</td>
+          <td class="num">0.5</td>
+          <td class="num">0.4</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">0.8</td>
+        </tr>
+        <tr>
+          <td>27</td>
+          <td><strong>USD_NOK</strong></td>
+          <td class="num-up">0.4</td>
+          <td class="num">nan</td>
+          <td class="num">9.78</td>
+          <td class="num">1.14</td>
+          <td class="num">0.5</td>
+          <td class="num">-0.4</td>
+          <td class="num">0.0</td>
+          <td class="num">nan</td>
+          <td class="num">-1.4</td>
+        </tr>
+        <tr>
+          <td>28</td>
+          <td><strong>USD_CZK</strong></td>
+          <td class="num-up">0.3</td>
+          <td class="num">nan</td>
+          <td class="num">21.24</td>
+          <td class="num">1.13</td>
+          <td class="num">0.5</td>
+          <td class="num">0.7</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">-0.3</td>
+        </tr>
+        <tr>
+          <td>29</td>
+          <td><strong>USD_DKK</strong></td>
+          <td class="">0.3</td>
+          <td class="num">nan</td>
+          <td class="num">6.55</td>
+          <td class="num">1.12</td>
+          <td class="num">0.5</td>
+          <td class="num">0.5</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">-0.6</td>
+        </tr>
+        <tr>
+          <td>30</td>
+          <td><strong>USD_CHF</strong></td>
+          <td class="num-up">0.5</td>
+          <td class="num">nan</td>
+          <td class="num">0.81</td>
+          <td class="num">1.12</td>
+          <td class="num">0.5</td>
+          <td class="num">0.2</td>
+          <td class="num">-0.0</td>
+          <td class="num">nan</td>
+          <td class="num">-0.3</td>
+        </tr>
+</table>
+</div>
+
+<p style="text-align:center;color:#888;font-size:12px;margin-top:2rem;">
+Generated by quant screener · 1d timeframe
+</p>
+</body>
+</html>

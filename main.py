@@ -16,6 +16,7 @@ import live as live_mod
 import download as download_mod
 import replay as replay_mod
 import screener as screener_mod
+import screen_visuals as screen_viz_mod
 
 OUT_DIR = Path("charts")
 
@@ -163,10 +164,17 @@ def main() -> None:
                    help="fraction of the CSV used for training when --train-rows is unset")
     p.add_argument("--screen", action="store_true",
                    help="scan local CSVs and rank by unusual activity signals")
-    p.add_argument("--top-n", type=int, default=20,
+    p.add_argument("--screen-viz", action="store_true",
+                   help="generate a visual HTML report with charts for the screener")
+    p.add_argument("--top-n", type=int, default=30,
                    help="number of top symbols to show in screener output")
     p.add_argument("--json", action="store_true", help="only print JSON summary")
     args = p.parse_args()
+
+    if args.screen_viz:
+        path = screen_viz_mod.generate_report(timeframe=args.timeframe, top_n=args.top_n)
+        print(f"[screen-viz] report -> {path}")
+        return
 
     if args.screen:
         report = screener_mod.screen_report(timeframe=args.timeframe, top_n=args.top_n)
