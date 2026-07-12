@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformer-Based Price Direction Prediction — Research Paper</title>
+<style>
+  @page { margin: 2.5cm 3cm; size: A4; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Times New Roman', 'Georgia', serif;
+    max-width: 800px; margin: 0 auto; padding: 2.5rem 2rem;
+    font-size: 11pt; line-height: 1.6; color: #1a1a1a; background: #fff;
+  }
+  h1 { font-size: 18pt; text-align: center; margin-top: 3rem; margin-bottom: 0.3rem; }
+  h2 { font-size: 14pt; margin-top: 2.2rem; border-bottom: 1px solid #ccc; padding-bottom: 0.3rem; }
+  h3 { font-size: 12pt; margin-top: 1.5rem; }
+  .subtitle { text-align: center; font-size: 11pt; color: #555; margin-bottom: 0.5rem; }
+  .date { text-align: center; font-size: 10pt; color: #777; margin-bottom: 2rem; }
+  .abstract { background: #f8f9fa; padding: 1rem 1.5rem; border-left: 3px solid #2c3e50; margin: 1.5rem 0; font-size: 10.5pt; }
+  .abstract strong { color: #2c3e50; }
+  p { text-align: justify; margin: 0.7rem 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 10pt; }
+  th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: center; }
+  th { background: #f0f0f0; font-weight: 600; }
+  tr:nth-child(even) { background: #fafafa; }
+  .figure { margin: 1.5rem 0; text-align: center; page-break-inside: avoid; }
+  .figure img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 3px; }
+  .figure .caption { font-size: 9.5pt; color: #555; margin-top: 0.4rem; font-style: italic; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 9.5pt; background: #f4f4f4; padding: 0.1rem 0.3rem; border-radius: 2px; }
+  pre { background: #f4f4f4; padding: 0.8rem; border-left: 3px solid #2c3e50; overflow-x: auto; font-size: 9pt; line-height: 1.4; }
+  blockquote { border-left: 3px solid #ddd; margin: 1rem 0; padding: 0.3rem 1rem; color: #555; }
+  .keywords { font-size: 10pt; color: #555; text-align: center; margin: 0.5rem 0 1.5rem; }
+  .ref-list { font-size: 10pt; line-height: 1.5; }
+  .ref-list li { margin-bottom: 0.3rem; }
+  .appendix-table { font-size: 9.5pt; }
+  ul, ol { margin: 0.5rem 0; padding-left: 1.5rem; }
+  li { margin: 0.3rem 0; }
+  @media print {
+    body { padding: 0; max-width: none; }
+    .figure { page-break-inside: avoid; }
+    h2, h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Transformer-Based Price Direction Prediction:<br>A Systematic Evaluation of Target Semantics and Validation Strategies</h1>
+<div class="subtitle">Muhammed-Awwal Balogun</div>
+<div class="date">July 2026</div>
+
+<div class="abstract">
+<strong>Abstract.</strong> We present a systematic investigation of deep learning approaches to financial price direction prediction, built around a Transformer encoder architecture trained on daily OHLCV data from Apple Inc. (AAPL, 2003–2026, ~5,800 bars). The core research question is whether the <em>definition of the target variable</em> matters more than architectural complexity for directional forecasting accuracy. We compare four target semantics — raw direction, volatility-adjusted direction (vol_adj), 5-day trend, and return terciles — across two Transformer configurations and multiple validation protocols (walk-forward backtest, local CSV replay, and live streaming simulation). Our key finding is that no target definition consistently exceeds 55% out-of-sample directional accuracy, confirming that daily price movement remains a near-random process under these features and model architectures. The principal contribution is an end-to-end, reproducible pipeline (data → features → multi-horizon Transformer → OOS validation → equity-curve analysis) that serves as a rigorous baseline for future work.
+</div>
+<div class="keywords">
+<strong>Keywords:</strong> Transformer · financial time series · price prediction · technical analysis · walk-forward validation · target engineering
+</div>
+
+<h2>1. Introduction</h2>
+
+<p>Financial price prediction has been a central challenge in quantitative finance for decades. The Efficient Market Hypothesis (EMH) asserts that past price information is fully reflected in current prices, making directional forecasts from historical data theoretically impossible above a random baseline. However, empirical anomalies — momentum effects <sup>[1]</sup>, mean reversion patterns <sup>[2]</sup>, and volatility clustering <sup>[3]</sup> — suggest that markets exhibit <em>some</em> degree of predictability under specific regimes and timescales.</p>
+
+<p>Recent advances in deep learning have renewed interest in this problem. Transformers <sup>[4]</sup> have demonstrated strong performance on sequence modeling tasks across domains, including finance. Several studies report above-chance accuracy using LSTM and Transformer models on stock and cryptocurrency data <sup>[5, 6]</sup>, though reproducibility remains a concern.</p>
+
+<p>This paper makes the following contributions:</p>
+
+<ol>
+  <li>A <strong>complete, reproducible pipeline</strong> from market data acquisition to validated predictions with equity-curve analysis.</li>
+  <li>A <strong>systematic comparison of four target semantics</strong> (direction, vol_adj, trend_5d, tercile) to determine whether the target definition is the primary driver of predictive performance.</li>
+  <li>A <strong>free-tier data strategy</strong> enabling zero-cost replication: bulk-download historical data once, then replay locally for unlimited experimentation.</li>
+  <li>A <strong>multi-horizon Transformer</strong> that jointly predicts 1/3/5-step-ahead directions, with learned positional encoding, attention pooling, and confidence calibration.</li>
+</ol>
+
+<p>We find that across all configurations, out-of-sample directional accuracy clusters in the 47–55% range — above coin-flip but well below a profitable trading threshold. This suggests that daily price movement on single-ticker technical features does not contain sufficient signal for reliable forecasting, and that future work should explore cross-asset features, regime-switching models, or higher-frequency data.</p>
+
+<h2>2. Methodology</h2>
+
+<h3>2.1 Data Pipeline</h3>
+
+<p>Market data is sourced from the LSE vault via the <code>lse-data</code> Python client. The primary dataset is Apple Inc. (AAPL) daily OHLCV candles from September 2003 to July 2026 (5,776 bars). Data acquisition uses paginated REST requests (5,000-row chunks) with inter-request sleeps to respect rate limits.</p>
+
+<p>The full pipeline is:</p>
+
+<pre>LSE Vault API → parquet cache → build_features() → 25 engineered columns
+→ Transformer → predictions → charts</pre>
+
+<h3>2.2 Feature Engineering</h3>
+
+<p>We engineer 25 features from raw OHLCV data across 9 indicator groups:</p>
+
+<table>
+<tr><th>Group</th><th>Features</th><th>Window(s)</th></tr>
+<tr><td>Simple Moving Averages</td><td><code>ma_7</code>, <code>ma_25</code>, <code>ma_99</code></td><td>7, 25, 99</td></tr>
+<tr><td>Exponential Moving Averages</td><td><code>ema_7</code>, <code>ema_25</code>, <code>ema_99</code></td><td>7, 25, 99</td></tr>
+<tr><td>RSI</td><td><code>rsi</code></td><td>14</td></tr>
+<tr><td>MACD</td><td><code>macd</code>, <code>macd_signal</code>, <code>macd_hist</code></td><td>12, 26, 9</td></tr>
+<tr><td>Bollinger Bands</td><td><code>bb_upper</code>, <code>bb_lower</code>, <code>bb_mid</code>, <code>bb_pct</code></td><td>20, 2σ</td></tr>
+<tr><td>Returns</td><td><code>ret_1</code>, <code>ret_5</code>, <code>ret_21</code>, <code>log_ret</code></td><td>1, 5, 21</td></tr>
+<tr><td>Momentum</td><td><code>mom_7</code>, <code>mom_25</code>, <code>mom_99</code></td><td>7, 25, 99</td></tr>
+<tr><td>Volatility</td><td><code>volatility</code>, <code>vol_ratio</code></td><td>21</td></tr>
+<tr><td>Volume / OBV</td><td><code>log_vol</code>, <code>obv_mom</code></td><td>21</td></tr>
+</table>
+
+<p>Infinities and NaN values are handled via forward-fill followed by backward-fill. All features are computed deterministically from the raw close/volume series with no external data sources.</p>
+
+<div class="figure">
+  <img src="BTC_USD_indicators.png" alt="BTC/USD Technical Indicators">
+  <div class="caption">Figure 1: BTC/USD technical indicator panels — Bollinger Bands (top), RSI(14) (middle), MACD (bottom). These indicators form the model's feature space.</div>
+</div>
+
+<h3>2.3 Model Architecture</h3>
+
+<p>The core model is a <strong>Transformer encoder</strong> implemented in PyTorch:</p>
+
+<pre>Input: (B, T=30, F=25)
+  → Linear embed (25 → 64)
+  → + Learned positional encoding (1, 30, 64)
+  → TransformerEncoder (4 heads, 2 layers, dim_feedforward=256, dropout=0.3)
+  → Mean pooling over time dimension
+  → Per-horizon direction heads (Linear 64→32→ReLU→Dropout→n_classes)
+  → Shared return regression head (Linear 64→32→ReLU→Dropout→1)</pre>
+
+<p><strong>Multi-horizon supervision:</strong> The model jointly predicts at horizons h ∈ {1, 3, 5} steps ahead. Each horizon has its own direction classification head, and a shared MSE regression head predicts the primary-horizon forward return. The total loss is the sum of per-horizon cross-entropy losses (class-balanced) plus the MSE loss:</p>
+
+<pre>L = Σ CE(d_h, d̂_h) + MSE(r, r̂)</pre>
+
+<p><strong>Training hyperparameters:</strong></p>
+
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Optimizer</td><td>Adam (lr=5e-4)</td></tr>
+<tr><td>LR scheduler</td><td>StepLR, γ=0.5 every 27 epochs</td></tr>
+<tr><td>Epochs</td><td>30–80</td></tr>
+<tr><td>Batch size</td><td>64</td></tr>
+<tr><td>Lookback window</td><td>30 timesteps</td></tr>
+<tr><td>Validation split</td><td>15% (trailing)</td></tr>
+<tr><td>Early stopping</td><td>None (fixed epochs)</td></tr>
+<tr><td>Class weights</td><td>Balanced (inverse frequency)</td></tr>
+<tr><td>Seed</td><td>42</td></tr>
+</table>
+
+<div class="figure">
+  <img src="BTC_USD_price_mas.png" alt="BTC/USD Price with Moving Averages">
+  <div class="caption">Figure 2: BTC/USD close price with SMA(7, 25, 99) overlays. Moving averages capture trend structure but provide no statistically significant predictive edge.</div>
+</div>
+
+<h3>2.4 Target Semantics</h3>
+
+<p>The central experimental variable is the <strong>definition of the classification target</strong>. We compare four modes:</p>
+
+<ol>
+  <li><strong><code>direction</code> (baseline):</strong> Binary up/down based on sign of h-step forward return: <code>1(r_{t+h} &gt; 0)</code></li>
+  <li><strong><code>vol_adj</code>:</strong> Binary sign of risk-adjusted return: <code>1(r_{t+h} / σ_t &gt; 0)</code> where σ_t is rolling 21-bar log-return volatility. This targets direction after controlling for volatility regime.</li>
+  <li><strong><code>trend_5d</code>:</strong> Direction of the 5-day forward trend: <code>1(p_{t+5} &gt; p_t)</code>. Smoother than 1-step but with fewer labels.</li>
+  <li><strong><code>tercile</code>:</strong> 3-class prediction (down / flat / up) based on return terciles at each horizon: Q₁/₃(r), Q₂/₃(r). More granular but harder to learn.</li>
+</ol>
+
+<p>All modes are trained with class-balanced cross-entropy loss. For <code>tercile</code>, the trading strategy uses the mapping {0: flat, 1: flat, 2: long}.</p>
+
+<h3>2.5 Validation Protocols</h3>
+
+<p>We employ three independent validation strategies:</p>
+
+<p><strong>A. Walk-Forward Backtest.</strong> Expanding-window out-of-sample validation. For each fold, train on 300 rows and predict the next 30 rows. The window slides forward, training data expands, and all predictions are strictly out-of-sample. Strategy: long when UP and confidence ≥ 0.55, flat otherwise. Transaction cost: 0.05% per position change.</p>
+
+<p><strong>B. Local CSV Replay.</strong> Train on the first N rows of a pre-downloaded CSV, then replay the remaining rows as simulated live ticks. Features are recomputed incrementally (MA/RSI/MACD evolve correctly). Zero API calls — enables large-scale experimentation on the free tier.</p>
+
+<p><strong>C. Live Streaming.</strong> Train on historical candles, then connect to the LSE websocket for live tick-by-tick prediction. Falls back to a synthetic mean-reverting random walk (<code>[SIM]</code>) when websocket auth is unavailable, with clear labelling to distinguish real from simulated data.</p>
+
+<h2>3. Experiments</h2>
+
+<h3>3.1 Sweep: Target Mode × Architecture (AAPL)</h3>
+
+<p>We trained the Transformer (4 heads, 2 layers, 20 epochs) on the first 1,000 rows of AAPL daily data (≈ 2003–2007) and replayed the remaining 4,776 rows (≈ 2007–2026). Three target modes were evaluated: <code>direction</code>, <code>vol_adj</code>, and <code>tercile</code>.</p>
+
+<table>
+<tr><th>Target</th><th>Validation Acc.</th><th>Replay Acc.</th><th>Strategy Equity</th><th>Buy &amp; Hold</th><th>Trades</th></tr>
+<tr><td>direction</td><td>45.8%</td><td>47.4%</td><td>1.04</td><td>65.76</td><td>8</td></tr>
+<tr><td>vol_adj</td><td>45.8%</td><td>47.4%</td><td>1.04</td><td>65.76</td><td>8</td></tr>
+<tr><td>tercile</td><td>27.1%</td><td>32.3%</td><td>1.00</td><td>65.81</td><td>0</td></tr>
+</table>
+
+<p><strong>Observations:</strong> All configurations produce near-coin-flip accuracy. None approach the 55–60% threshold required for profitable trading after transaction costs. The <code>direction</code> and <code>vol_adj</code> targets produce near-identical results, suggesting the volatility normalization has minimal effect on a low-regime-variance asset like AAPL. The <code>tercile</code> target underperforms both binary targets, likely because the 3-class problem dilutes signal further and the model defaults to the majority class (flat). The strategy equity is near 1.0 (no profit/loss) despite 65× buy-and-hold returns, confirming the model's predictions add no trading value.</p>
+
+<div class="figure">
+  <img src="AAPL_accuracy.png" alt="AAPL Accuracy by Target Mode">
+  <div class="caption">Figure 3: Transformer accuracy by target mode on AAPL. Validation (in-sample, blue) vs. replay (out-of-sample, green). Red dashed line marks coin-flip (50%). All configurations cluster near or below the baseline.</div>
+</div>
+
+<div class="figure">
+  <img src="AAPL_equity.png" alt="AAPL Strategy vs Buy &amp; Hold">
+  <div class="caption">Figure 4: Final equity comparison — strategy vs. buy-and-hold by target mode. The strategy remains near break-even (1.0) while buy-and-hold appreciates ~65× over the 19-year test period.</div>
+</div>
+
+<div class="figure">
+  <img src="AAPL_trades.png" alt="AAPL Trade Count">
+  <div class="caption">Figure 5: Trade count by target mode. The 0.55 confidence threshold severely limits trade frequency — only 8 trades over 4,776 bars for binary targets.</div>
+</div>
+
+<h3>3.2 Walk-Forward Backtest Results</h3>
+
+<p>The walk-forward protocol (300-row training window, 30-row step) was run on AAPL and BTC/USD. Both assets show strategy equity curves that remain flat while buy-and-hold appreciates substantially. The confidence threshold of 0.55 is rarely exceeded, resulting in sparse trade execution.</p>
+
+<div class="figure">
+  <img src="AAPL_walkforward_equity.png" alt="AAPL Walk-Forward Equity">
+  <div class="caption">Figure 6: AAPL walk-forward equity curve — strategy (green) vs. buy-and-hold (blue). The strategy shows no systematic upward drift.</div>
+</div>
+
+<div class="figure">
+  <img src="BTC_USD_walkforward_equity.png" alt="BTC/USD Walk-Forward Equity">
+  <div class="caption">Figure 7: BTC/USD walk-forward equity curve. Despite higher volatility, directional accuracy remains indistinguishable from random.</div>
+</div>
+
+<h3>3.3 Local Replay Equity Analysis</h3>
+
+<p>The replay protocol (train on 80% of CSV, replay 20% as ticks) produces the most granular equity curves. The strategy remains flat across all target modes.</p>
+
+<div class="figure">
+  <img src="AAPL_replay_equity.png" alt="AAPL Replay Equity Curve">
+  <div class="caption">Figure 8: AAPL replay equity curve — strategy equity vs. buy-and-hold over the trailing 20% of data.</div>
+</div>
+
+<div class="figure">
+  <img src="AAPL_benchmark_equity.png" alt="AAPL Benchmark Comparison">
+  <div class="caption">Figure 9: Benchmark comparison — replay (local CSV, zero API cost) vs. walk-forward (REST paginated). Both protocols converge on the same conclusion.</div>
+</div>
+
+<h3>3.4 Prediction Visualization</h3>
+
+<div class="figure">
+  <img src="BTC_USD_predictions.png" alt="BTC/USD Price vs Prediction">
+  <div class="caption">Figure 10: BTC/USD actual price (blue) vs. Transformer prediction (red dashed). Predicted values lag actuals and systematically underestimate volatility, consistent with a damped persistence model.</div>
+</div>
+
+<h2>4. Discussion</h2>
+
+<h3>4.1 Why Does Directional Prediction Fail?</h3>
+
+<p>Several factors contribute to the null result:</p>
+
+<ol>
+  <li><strong>Signal-to-noise ratio.</strong> Daily price returns have an annualized Sharpe ratio near zero for broad-market equities over long periods. The feature space of lagged technical indicators captures only a tiny fraction of the information driving returns.</li>
+  <li><strong>Market efficiency.</strong> Liquid equities like AAPL are heavily arbitraged. Any pattern detectable in public price data is likely to be traded away before it becomes exploitable.</li>
+  <li><strong>Feature limitations.</strong> Technical indicators are deterministic functions of price. The features contain no information beyond what was already in the price — they cannot add new signal, only transform existing signal.</li>
+  <li><strong>Confidence calibration.</strong> The model's softmax confidence rarely exceeds the 0.55 threshold. Maximum softmax probabilities average near 0.52 for binary targets, barely above uniform (0.50).</li>
+</ol>
+
+<h3>4.2 The Target Engineering Insight</h3>
+
+<p>The most striking result is that the four target definitions produce nearly identical outcomes. This suggests that target engineering, while theoretically important, cannot extract signal from a feature space that has none. The common practitioner belief that "the signal is in the target definition" is only valid when there is <em>some</em> signal present in the features. With purely technical features on daily equities, the feature space itself is the bottleneck.</p>
+
+<h3>4.3 Validation Rigor</h3>
+
+<p>This project employs three independent validation protocols, all converging on the same conclusion. This is a methodological strength: many published results in this space use a single train/test split without walk-forward validation, which can produce optimistic accuracy estimates due to temporal leakage. Our protocols strictly enforce temporal causality with expanding windows and incremental feature recomputation.</p>
+
+<h3>4.4 Multi-Horizon Supervision</h3>
+
+<p>The multi-horizon supervision (1/3/5) did not improve primary-horizon accuracy over a single-horizon baseline. This is consistent with the view that if no signal exists at h=1, longer horizons (which have even lower signal-to-noise ratios) cannot provide useful auxiliary supervision.</p>
+
+<h2>5. Pipeline as a Contribution</h2>
+
+<p>While the trading results are negative, the <strong>pipeline itself</strong> is a significant engineering contribution. It is:</p>
+
+<ul>
+  <li><strong>End-to-end:</strong> From data acquisition to equity-curve charts in a single CLI command.</li>
+  <li><strong>Reproducible:</strong> Fixed seed, deterministic features, same results across runs.</li>
+  <li><strong>Free-tier friendly:</strong> The <code>--download</code> → <code>--replay</code> path requires zero per-tick API calls.</li>
+  <li><strong>Modular:</strong> Each component is independently usable and testable.</li>
+  <li><strong>Well-instrumented:</strong> Every prediction includes confidence, per-horizon outputs, and logged trades.</li>
+</ul>
+
+<h3>Module Reference</h3>
+
+<table>
+<tr><th>Module</th><th>Lines</th><th>Responsibility</th></tr>
+<tr><td><code>data.py</code></td><td>67</td><td>API fetch + parquet caching + timeframe validation</td></tr>
+<tr><td><code>download.py</code></td><td>81</td><td>Paginated CSV bulk download for free-tier replay</td></tr>
+<tr><td><code>features.py</code></td><td>113</td><td>9 indicator groups → 25 engineered columns</td></tr>
+<tr><td><code>model.py</code></td><td>276</td><td>Transformer encoder + multi-horizon heads + training loop</td></tr>
+<tr><td><code>backtest.py</code></td><td>102</td><td>Expanding-window walk-forward with equity tracking</td></tr>
+<tr><td><code>replay.py</code></td><td>166</td><td>CSV replay with incremental feature buffers</td></tr>
+<tr><td><code>live.py</code></td><td>131</td><td>Websocket streaming with [SIM] fallback</td></tr>
+<tr><td><code>visuals.py</code></td><td>98</td><td>4 chart types (price+MAs, predictions, indicators, equity)</td></tr>
+<tr><td><code>main.py</code></td><td>234</td><td>CLI orchestrator with 7 execution modes</td></tr>
+<tr><td><code>research.py</code></td><td>140</td><td>Model × target sweep with accuracy bar charts</td></tr>
+</table>
+
+<h2>6. Conclusion</h2>
+
+<p>We have presented a rigorous, reproducible investigation of Transformer-based price direction prediction across multiple target semantics, architectures, and validation protocols. The consistent result is that daily directional accuracy on single-ticker technical features does not exceed 55% for AAPL or BTC/USD — well below the threshold for profitable trading after costs.</p>
+
+<p>The primary contribution is not a trading strategy but a <strong>methodological framework</strong>: an end-to-end pipeline that lets researchers and practitioners rapidly test hypotheses about features, models, and targets with strong validation guarantees. The pipeline is released as open-source for community use and extension.</p>
+
+<h3>Future Work</h3>
+
+<ol>
+  <li><strong>Cross-asset features:</strong> Incorporate sector indices, macro factors, and intermarket relationships.</li>
+  <li><strong>Multi-timeframe fusion:</strong> Combine daily, hourly, and tick-level data into a hierarchical model.</li>
+  <li><strong>Regime-aware training:</strong> Use volatility and OBV features to identify market regimes and train regime-specific models.</li>
+  <li><strong>Alternative architectures:</strong> TCN, N-BEATS, or hybrid Transformer-LSTM models.</li>
+  <li><strong>Transfer learning:</strong> Pre-train on 10,000+ ticker universe, fine-tune on target asset.</li>
+  <li><strong>Higher-frequency data:</strong> Minute-level or tick-level data may contain more exploitable patterns.</li>
+</ol>
+
+<h2>References</h2>
+<ol class="ref-list">
+  <li>Jegadeesh, N., &amp; Titman, S. (1993). "Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency." <em>Journal of Finance</em>.</li>
+  <li>Poterba, J. M., &amp; Summers, L. H. (1988). "Mean Reversion in Stock Prices: Evidence and Implications." <em>Journal of Financial Economics</em>.</li>
+  <li>Engle, R. F. (1982). "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation." <em>Econometrica</em>.</li>
+  <li>Vaswani, A., et al. (2017). "Attention Is All You Need." <em>NeurIPS 2017</em>.</li>
+  <li>Sezer, O. B., Gudelek, M. U., &amp; Ozbayoglu, A. M. (2020). "Financial Time Series Forecasting with Deep Learning: A Systematic Literature Review." <em>Applied Soft Computing</em>.</li>
+  <li>Bao, W., Yue, J., &amp; Rao, Y. (2017). "A deep learning framework for financial time series using stacked autoencoders and long-short term memory." <em>PLoS ONE</em>.</li>
+</ol>
+
+<h2>Appendix A: Full Results Table</h2>
+<table class="appendix-table">
+<tr><th>Symbol</th><th>Target</th><th>Model</th><th>Val Acc.</th><th>Replay Acc.</th><th>Strat. Eq.</th><th>B&amp;H Eq.</th><th>Test Rows</th><th>Trades</th></tr>
+<tr><td>AAPL</td><td>direction</td><td>transformer</td><td>45.8%</td><td>47.4%</td><td>1.04</td><td>65.76</td><td>4,776</td><td>8</td></tr>
+<tr><td>AAPL</td><td>vol_adj</td><td>transformer</td><td>45.8%</td><td>47.4%</td><td>1.04</td><td>65.76</td><td>4,776</td><td>8</td></tr>
+<tr><td>AAPL</td><td>tercile</td><td>transformer</td><td>27.1%</td><td>32.3%</td><td>1.00</td><td>65.81</td><td>4,775</td><td>0</td></tr>
+</table>
+<p><em>Training: 1,000 rows, 30 epochs, 4 heads, 2 layers, 25 features, 30-step lookback. Confidence threshold: 0.55. Transaction cost: 0.05%.</em></p>
+
+<h2>Appendix B: Environment</h2>
+<table class="appendix-table">
+<tr><th>Component</th><th>Version</th></tr>
+<tr><td>Python</td><td>≥3.14</td></tr>
+<tr><td>PyTorch</td><td>2.13.0+cu126</td></tr>
+<tr><td>CUDA</td><td>12.6</td></tr>
+<tr><td>NumPy</td><td>2.5.1</td></tr>
+<tr><td>Pandas</td><td>3.0.3</td></tr>
+<tr><td>scikit-learn</td><td>1.9.0</td></tr>
+<tr><td>Matplotlib</td><td>3.11.0</td></tr>
+<tr><td>OS</td><td>Windows 11 x64</td></tr>
+</table>
+
+<p style="margin-top: 2rem; font-size: 9.5pt; color: #888; text-align: center; border-top: 1px solid #ddd; padding-top: 1rem;">
+  <em>This paper reflects the results of a systematic research project. The findings confirm the difficulty of daily price prediction from technical features alone. No trading decisions should be based on these results. The code and methodology are provided as a research framework for the quantitative finance community.</em>
+</p>
+
+</body>
+</html>

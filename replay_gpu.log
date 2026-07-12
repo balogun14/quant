@@ -1,0 +1,23 @@
+[replay] trained on 4620 rows | in-sample accuracy 0.508
+2021-12-08 00:00:00+00:00 AAPL price=174.7100 | pred UP +0.48% conf=58.3% pos=LONG (1/20)
+2021-12-09 00:00:00+00:00 AAPL price=174.2600 | pred UP -0.36% conf=53.5% pos=FLAT (2/20)
+2021-12-10 00:00:00+00:00 AAPL price=179.6500 | pred UP -0.98% conf=50.3% pos=FLAT (3/20)
+2021-12-13 00:00:00+00:00 AAPL price=175.4600 | pred UP -0.83% conf=50.1% pos=FLAT (4/20)
+2021-12-14 00:00:00+00:00 AAPL price=174.0400 | pred UP -0.50% conf=51.4% pos=FLAT (5/20)
+2021-12-15 00:00:00+00:00 AAPL price=180.0000 | pred DOWN -2.14% conf=58.9% pos=FLAT (6/20)
+2021-12-16 00:00:00+00:00 AAPL price=171.3000 | pred DOWN -1.23% conf=56.1% pos=FLAT (7/20)
+2021-12-17 00:00:00+00:00 AAPL price=171.4500 | pred DOWN -2.14% conf=63.0% pos=FLAT (8/20)
+2021-12-20 00:00:00+00:00 AAPL price=171.3200 | pred DOWN -1.91% conf=62.9% pos=FLAT (9/20)
+2021-12-21 00:00:00+00:00 AAPL price=172.6000 | pred DOWN -1.91% conf=62.5% pos=FLAT (10/20)
+2021-12-22 00:00:00+00:00 AAPL price=175.8400 | pred DOWN -1.33% conf=60.1% pos=FLAT (11/20)
+2021-12-23 00:00:00+00:00 AAPL price=176.0400 | pred DOWN -1.31% conf=59.9% pos=FLAT (12/20)
+2021-12-24 00:00:00+00:00 AAPL price=176.3400 | pred DOWN -1.11% conf=58.2% pos=FLAT (13/20)
+2021-12-27 00:00:00+00:00 AAPL price=180.1100 | pred UP +0.97% conf=50.1% pos=FLAT (14/20)
+2021-12-28 00:00:00+00:00 AAPL price=179.7800 | pred DOWN +0.88% conf=50.0% pos=FLAT (15/20)
+2021-12-29 00:00:00+00:00 AAPL price=179.0300 | pred UP +1.02% conf=51.1% pos=FLAT (16/20)
+2021-12-30 00:00:00+00:00 AAPL price=178.2200 | pred UP +1.26% conf=52.3% pos=FLAT (17/20)
+2021-12-31 00:00:00+00:00 AAPL price=177.5800 | pred UP +1.51% conf=53.5% pos=FLAT (18/20)
+2022-01-03 00:00:00+00:00 AAPL price=181.9100 | pred UP +1.73% conf=54.7% pos=FLAT (19/20)
+2022-01-04 00:00:00+00:00 AAPL price=179.3500 | pred UP +1.69% conf=54.0% pos=FLAT (20/20)
+[replay] finished: 20 ticks, accuracy 31.6%, strategy equity 0.997, buy&hold 1.027, trades 2 (0 API calls).
+[replay] chart: charts\AAPL_replay_equity.png

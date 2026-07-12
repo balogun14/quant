@@ -1,0 +1,4 @@
+symbol,target,replay_accuracy,val_accuracy,strategy_equity,buyhold_equity,n_test,n_trades
+AAPL,direction,0.4738,0.4583,1.0361,65.7578,4776,8
+AAPL,vol_adj,0.4738,0.4583,1.0361,65.7578,4776,8
+AAPL,tercile,0.3229,0.2708,1.0,65.8058,4775,0
