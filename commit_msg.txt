@@ -1,9 +1,10 @@
-Add --catalog and --download-all for browsing and bulk-downloading stocks
+Expand --download-all and --catalog to support ALL asset categories + unlimited symbols
 
-- list_catalog(category) fetches the LSE vault catalog (22k+ instruments)
-- bulk_download_all iterates catalog and downloads CSVs with rate-limit pauses
-- --catalog stocks lists available US stocks with names and date ranges
-- --download-all 50 grabs the top 50 stocks for screener scanning
-- All wired into main.py with argparse choices for catalog categories
+- --download-all now accepts any category (stocks, forex, crypto, etf, index,
+  commodity, options, futures, economics, bonds, volatility, interest_rates, all)
+- --max-symbols flag controls how many to download (default 1000)
+- --catalog also supports "all" to list every instrument in the vault
+- bulk_download_all handles None category (= fetch everything)
+- Updated README with examples for multi-category bulk downloads
 
 Co-authored-by: CommandCodeBot <noreply@commandcode.ai>

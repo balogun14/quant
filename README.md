@@ -112,23 +112,33 @@ uv run python main.py AAPL --timeframe 1d --replay --train-rows 400
 
 ### Browsing and downloading stocks
 
-See what's available in the LSE vault catalog:
+See what's available in the LSE vault catalog (22,000+ instruments):
 
 ```bash
-# List first 30 US stocks (symbol, name, date range)
+# US stocks
 uv run python main.py AAPL --catalog stocks
-
-# Crypto, forex, ETFs, etc.
+# Crypto (BTC/USD, ETH/USD, etc.)
 uv run python main.py BTC/USD --catalog crypto
+# Forex pairs, ETFs, commodities, indices...
+uv run python main.py EUR/USD --catalog forex
+# Everything at once
+uv run python main.py AAPL --catalog all
 ```
 
-Bulk download for the screener — grab the top 50 US stocks:
+Bulk download entire categories for the screener:
 
 ```bash
-uv run python main.py AAPL --download-all 50 --timeframe 1d
+# Grab the first 500 US stocks (daily)
+uv run python main.py AAPL --download-all stocks --max-symbols 500 --timeframe 1d
+
+# All crypto pairs
+uv run python main.py BTC/USD --download-all crypto --timeframe 1d
+
+# Everything (limited to 200 to avoid rate limits)
+uv run python main.py AAPL --download-all all --max-symbols 200 --timeframe 1d
 ```
 
-This grabs 50 daily CSVs into `data/`. Then scan them all:
+Then scan them all:
 
 ```bash
 uv run python main.py AAPL --screen --top-n 10

@@ -142,13 +142,17 @@ def main() -> None:
     p.add_argument("--max-ticks", type=int, default=50)
     p.add_argument("--download", action="store_true",
                    help="bulk-download full history to data/<SYM>_<TF>.csv")
-    p.add_argument("--download-all", type=int, nargs="?", const=20, default=None,
-                   help="download CSVs for top N stocks from the catalog (default 20)")
+    CAT_CHOICES = ["stocks", "forex", "crypto", "etf", "index", "commodity",
+                    "options", "futures", "economics", "bonds", "volatility",
+                    "interest_rates", "all"]
     p.add_argument("--catalog", type=str, nargs="?", const="stocks", default=None,
-                   choices=["stocks", "forex", "crypto", "etf", "index", "commodity",
-                            "options", "futures", "economics", "bonds", "volatility",
-                            "interest_rates"],
-                   help="list available symbols from the LSE vault catalog")
+                   choices=CAT_CHOICES,
+                   help="list available symbols from the LSE vault catalog (all = everything)")
+    p.add_argument("--download-all", type=str, nargs="?", const="stocks", default=None,
+                   choices=CAT_CHOICES,
+                   help="download CSVs for all symbols in a category (use --max-symbols to limit)")
+    p.add_argument("--max-symbols", type=int, default=1000,
+                   help="max symbols to download when using --download-all")
     p.add_argument("--replay", action="store_true",
                    help="train on CSV prefix, then replay rest as local 'live' ticks (no API)")
     p.add_argument("--benchmark", action="store_true",
@@ -170,17 +174,22 @@ def main() -> None:
         return
 
     if args.catalog:
-        cat = download_mod.list_catalog(args.catalog)
-        print(f"[catalog] {len(cat)} symbols in category '{args.catalog}'")
-        print(f"  columns: {list(cat.columns)}")
-        print(cat.head(30).to_string(index=False))
+        cat_cat = None if args.catalog == "all" else args.catalog
+        cat = download_mod.list_catalog(cat_cat)
+        print(f"[catalog] {len(cat)} symbols (category={args.catalog})")
+        cols = [c for c in cat.columns if c in ("symbol", "name", "category", "dataset", "country", "first", "last")]
+        if cols:
+            print(cat[cols].head(40).to_string(index=False))
+        else:
+            print(cat.head(40).to_string(index=False))
         print(f"  ... {len(cat)} total")
         return
 
     if args.download_all:
+        dl_cat = None if args.download_all == "all" else args.download_all
         paths = download_mod.bulk_download_all(
-            category="stocks", timeframe=args.timeframe,
-            max_symbols=args.download_all, api_key=args.api_key,
+            category=dl_cat, timeframe=args.timeframe,
+            max_symbols=args.max_symbols, api_key=args.api_key,
         )
         print(f"[download-all] wrote {len(paths)} files to data/")
         return
