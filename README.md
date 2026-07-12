@@ -89,6 +89,7 @@ a baseline, not trading advice.
 - `replay.py` — train on CSV prefix, replay rest as local "live" ticks + equity curve
 - `visuals.py` — price+MAs, predictions, indicators, equity-curve charts
 - `live.py` — train-on-history then stream ticks (falls back to `[SIM]`)
+- `screener.py` — stock screener: scan local CSVs for momentum, volume spikes, divergences, squeezes
 - `main.py` — CLI orchestrator
 
 ## Free-tier strategy: download once, replay locally
@@ -124,6 +125,35 @@ websocket auth can be throttled/gated. When `--live` cannot authenticate, it
 falls back to a **simulated stream** (clearly labelled `[SIM]`) driven by the
 latest real close, so the prediction loop stays demonstrable. Swap in a
 streaming-enabled key to get true live ticks.
+
+## Stock screener
+
+Scan your local CSV library for stocks showing unusual activity — momentum,
+volume spikes, divergences, Bollinger squeezes. No AI model needed, just
+plain technical signals from `features.py`:
+
+```bash
+# Scan all local 1d CSVs and rank by composite activity score
+uv run python main.py AAPL --screen
+
+# Show top 5
+uv run python main.py AAPL --screen --top-n 5
+
+# Scan hourly CSVs instead
+uv run python main.py AAPL --screen --timeframe 1h
+```
+
+Each symbol gets a composite score and 7 signal flags. Higher score = more
+"interesting" — something unusual is happening that's worth a closer look.
+
+**How the signals work:**
+- **Mom** — trend strength (z-score of 7/25-day momentum)
+- **Vol** — volume surge relative to normal
+- **OBVd** — price/volume divergence (price one way, money flow the other)
+- **BBsq** — Bollinger squeeze (bands tightening, often precedes a breakout)
+- **RSIx** — how far RSI is from neutral 50 (oversold/overbought)
+- **VolR** — volatility regime change (calming down or heating up)
+- **MACD** — momentum cross strength
 
 ## Caveat
 

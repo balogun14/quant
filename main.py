@@ -15,6 +15,7 @@ import backtest as backtest_mod
 import live as live_mod
 import download as download_mod
 import replay as replay_mod
+import screener as screener_mod
 
 OUT_DIR = Path("charts")
 
@@ -149,8 +150,17 @@ def main() -> None:
                    help="absolute rows to train on before replay (overrides --train-frac)")
     p.add_argument("--train-frac", type=float, default=0.8,
                    help="fraction of the CSV used for training when --train-rows is unset")
+    p.add_argument("--screen", action="store_true",
+                   help="scan local CSVs and rank by unusual activity signals")
+    p.add_argument("--top-n", type=int, default=20,
+                   help="number of top symbols to show in screener output")
     p.add_argument("--json", action="store_true", help="only print JSON summary")
     args = p.parse_args()
+
+    if args.screen:
+        report = screener_mod.screen_report(timeframe=args.timeframe, top_n=args.top_n)
+        print(report)
+        return
 
     if args.download:
         path = download_mod.bulk_download(
