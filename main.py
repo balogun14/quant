@@ -142,6 +142,13 @@ def main() -> None:
     p.add_argument("--max-ticks", type=int, default=50)
     p.add_argument("--download", action="store_true",
                    help="bulk-download full history to data/<SYM>_<TF>.csv")
+    p.add_argument("--download-all", type=int, nargs="?", const=20, default=None,
+                   help="download CSVs for top N stocks from the catalog (default 20)")
+    p.add_argument("--catalog", type=str, nargs="?", const="stocks", default=None,
+                   choices=["stocks", "forex", "crypto", "etf", "index", "commodity",
+                            "options", "futures", "economics", "bonds", "volatility",
+                            "interest_rates"],
+                   help="list available symbols from the LSE vault catalog")
     p.add_argument("--replay", action="store_true",
                    help="train on CSV prefix, then replay rest as local 'live' ticks (no API)")
     p.add_argument("--benchmark", action="store_true",
@@ -160,6 +167,22 @@ def main() -> None:
     if args.screen:
         report = screener_mod.screen_report(timeframe=args.timeframe, top_n=args.top_n)
         print(report)
+        return
+
+    if args.catalog:
+        cat = download_mod.list_catalog(args.catalog)
+        print(f"[catalog] {len(cat)} symbols in category '{args.catalog}'")
+        print(f"  columns: {list(cat.columns)}")
+        print(cat.head(30).to_string(index=False))
+        print(f"  ... {len(cat)} total")
+        return
+
+    if args.download_all:
+        paths = download_mod.bulk_download_all(
+            category="stocks", timeframe=args.timeframe,
+            max_symbols=args.download_all, api_key=args.api_key,
+        )
+        print(f"[download-all] wrote {len(paths)} files to data/")
         return
 
     if args.download:

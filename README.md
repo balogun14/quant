@@ -82,7 +82,7 @@ a baseline, not trading advice.
 ## Modules
 
 - `data.py` — LSE vault fetch + Parquet caching, timeframe validation
-- `download.py` — bulk paginated history download to `data/*.csv`
+- `download.py` — bulk paginated history download to `data/*.csv`, catalog listing, bulk-download-all
 - `features.py` — MA/EMA, RSI, MACD, Bollinger (incl. %B), momentum, volatility, returns
 - `model.py` — `PriceModel`: LSTM (PyTorch) direction classifier + return regressor
 - `backtest.py` — expanding-window walk-forward backtest with long/flat strategy
@@ -108,6 +108,30 @@ uv run python main.py AAPL --timeframe 1d --replay --train-frac 0.8
 
 # ...or pin an absolute training size:
 uv run python main.py AAPL --timeframe 1d --replay --train-rows 400
+```
+
+### Browsing and downloading stocks
+
+See what's available in the LSE vault catalog:
+
+```bash
+# List first 30 US stocks (symbol, name, date range)
+uv run python main.py AAPL --catalog stocks
+
+# Crypto, forex, ETFs, etc.
+uv run python main.py BTC/USD --catalog crypto
+```
+
+Bulk download for the screener — grab the top 50 US stocks:
+
+```bash
+uv run python main.py AAPL --download-all 50 --timeframe 1d
+```
+
+This grabs 50 daily CSVs into `data/`. Then scan them all:
+
+```bash
+uv run python main.py AAPL --screen --top-n 10
 ```
 
 This is the recommended path for feeding the model thousands of bars on the

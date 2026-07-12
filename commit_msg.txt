@@ -1,0 +1,9 @@
+Add --catalog and --download-all for browsing and bulk-downloading stocks
+
+- list_catalog(category) fetches the LSE vault catalog (22k+ instruments)
+- bulk_download_all iterates catalog and downloads CSVs with rate-limit pauses
+- --catalog stocks lists available US stocks with names and date ranges
+- --download-all 50 grabs the top 50 stocks for screener scanning
+- All wired into main.py with argparse choices for catalog categories
+
+Co-authored-by: CommandCodeBot <noreply@commandcode.ai>
